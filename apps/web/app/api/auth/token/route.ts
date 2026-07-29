@@ -10,9 +10,13 @@ export async function POST() {
   }
 
   try {
+    const { cookies } = await import("next/headers");
+    const requestedRole = cookies().get("requested_role")?.value;
+
     const payload = await exchangeIdentityForToken({
       email: session.user.email,
       name: session.user.name ?? undefined,
+      requestedRole,
     });
 
     return Response.json(payload);

@@ -54,12 +54,22 @@ export class AuthService {
       create: { name: dto.name ?? dto.email, slug },
     });
 
+    let assignedRole = "OWNER";
+    // Allow solucien.co.za and solucien.co.ze emails to choose between ADMIN and normal user (MEMBER)
+    if (dto.email.endsWith("@solucien.co.za") || dto.email.endsWith("@solucien.co.ze")) {
+      if (dto.requestedRole === "ADMIN") {
+        assignedRole = "ADMIN";
+      } else {
+        assignedRole = "MEMBER";
+      }
+    }
+
     return this.prisma.user.create({
       data: {
         email: dto.email,
         name: dto.name ?? null,
         provider: dto.provider ?? null,
-        role: "OWNER",
+        role: assignedRole as any,
         tenantId: tenant.id,
       },
     });

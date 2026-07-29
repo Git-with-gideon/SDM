@@ -19,4 +19,9 @@ export class LoginDto {
   @IsOptional()
   @IsString()
   provider?: string;
+
+  @ApiProperty({ required: false, example: "ADMIN", description: "Requested role for solucien.co.za emails" })
+  @IsOptional()
+  @IsString()
+  requestedRole?: string;
 }
