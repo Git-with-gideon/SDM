@@ -298,12 +298,12 @@ function AuthPanel({
 
   const handleGoogleLogin = () => {
     setRoleCookie();
-    signIn("google", { callbackUrl: "/dashboard" });
+    signIn("google", { callbackUrl: "/" });
   };
 
   const handleGithubLogin = () => {
     setRoleCookie();
-    signIn("github", { callbackUrl: "/dashboard" });
+    signIn("github", { callbackUrl: "/" });
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -311,7 +311,7 @@ function AuthPanel({
     if (!email || !password) return;
     setEntering(true);
     setRoleCookie();
-    await signIn("credentials", { email, password, callbackUrl: "/dashboard" });
+    await signIn("credentials", { email, password, callbackUrl: "/" });
     setEntering(false);
   };
 
