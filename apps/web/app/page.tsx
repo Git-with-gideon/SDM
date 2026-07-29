@@ -27,6 +27,7 @@ import { DOCS_URL } from "@/lib/api";
 import { workflow } from "@/lib/mock-dns";
 import { cn } from "@/lib/utils";
 import { signIn } from "next-auth/react";
+import { Input } from "@/components/ui/input";
 
 type StatItem = [label: string, value: string | number, icon: LucideIcon];
 
@@ -284,6 +285,35 @@ function AuthPanel({
 }) {
   const { config } = useAuth();
   const [entering, setEntering] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const isInternal = email.toLowerCase().endsWith("@solucien.co.ze") || email.toLowerCase().endsWith("@solucien.co.za");
+
+  const setRoleCookie = () => {
+    const role = (isInternal && isAdmin) ? "ADMIN" : "MEMBER";
+    document.cookie = `requested_role=${role}; path=/; max-age=300`;
+  };
+
+  const handleGoogleLogin = () => {
+    setRoleCookie();
+    signIn("google", { callbackUrl: "/dashboard" });
+  };
+
+  const handleGithubLogin = () => {
+    setRoleCookie();
+    signIn("github", { callbackUrl: "/dashboard" });
+  };
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) return;
+    setEntering(true);
+    setRoleCookie();
+    await signIn("credentials", { email, password, callbackUrl: "/dashboard" });
+    setEntering(false);
+  };
 
   async function handlePreview() {
     setEntering(true);
@@ -302,13 +332,14 @@ function AuthPanel({
         </div>
         <div>
           <h3 className="font-semibold">Identity verification</h3>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Choose a third-party provider. Solucien does not ask for or store your password.</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Choose a third-party provider or sign in with your email.</p>
         </div>
       </div>
+      
       <div className="grid gap-3">
         {config?.google ? (
           <button
-            onClick={() => signIn("google")}
+            onClick={handleGoogleLogin}
             className="inline-flex h-11 items-center justify-center gap-3 rounded-md border border-border bg-background px-4 text-sm font-semibold transition hover:bg-muted cursor-pointer"
           >
             <span className="flex h-5 w-5 items-center justify-center rounded-full border border-border text-xs font-bold">G</span>
@@ -318,28 +349,80 @@ function AuthPanel({
 
         {config?.github ? (
           <button
-            onClick={() => signIn("github")}
+            onClick={handleGithubLogin}
             className="inline-flex h-11 items-center justify-center gap-3 rounded-md border border-border bg-background px-4 text-sm font-semibold transition hover:bg-muted cursor-pointer"
           >
             <Github className="h-5 w-5" />
             Continue with GitHub
           </button>
         ) : null}
-
-        {config?.previewAvailable ? (
-          <Button variant="primary" onClick={handlePreview} disabled={entering}>
-            <KeyRound className="h-4 w-4" />
-            {entering ? "Starting preview..." : "Preview authenticated dashboard"}
-          </Button>
-        ) : null}
       </div>
+
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+        </div>
+      </div>
+
+      <form onSubmit={handleEmailLogin} className="space-y-4">
+        <div className="space-y-2">
+          <Input
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="bg-background"
+          />
+          <Input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="bg-background"
+          />
+        </div>
+
+        {isInternal && (
+          <div className="rounded-md border border-border p-4 bg-muted/20">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-gray-300"
+                checked={isAdmin}
+                onChange={(e) => setIsAdmin(e.target.checked)}
+              />
+              <div className="space-y-1">
+                <span className="text-sm font-medium text-foreground">Log in as Admin</span>
+                <p className="text-xs text-muted-foreground">
+                  Available for solucien.co.ze emails.
+                </p>
+              </div>
+            </label>
+          </div>
+        )}
+
+        <Button type="submit" className="w-full h-11 font-semibold" disabled={entering}>
+          {entering ? "Signing in..." : "Sign in with Email"}
+        </Button>
+      </form>
+
+      {config?.previewAvailable ? (
+        <div className="mt-4 pt-4 border-t border-border">
+          <Button variant="primary" className="w-full" onClick={handlePreview} disabled={entering}>
+            <KeyRound className="h-4 w-4 mr-2" />
+            {entering ? "Starting preview..." : "Preview dashboard"}
+          </Button>
+        </div>
+      ) : null}
+
       {authError ? (
         <p className="mt-4 text-xs leading-5 text-red-600">{authError}</p>
-      ) : (
-        <p className="mt-4 text-xs leading-5 text-muted-foreground">
-          OAuth redirects require provider credentials in apps/web/.env.local. Preview mode exchanges a dev-only API token so the dashboard stays testable without OAuth.
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }
