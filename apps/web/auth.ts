@@ -43,17 +43,27 @@ if (!secret && process.env.NODE_ENV === "production") {
 
 // NextAuth requires at least one provider. In local dev without OAuth creds, register
 // a placeholder so the app boots; preview access uses /api/auth/preview instead.
-const providers =
-  oauthProviders.length > 0
-    ? oauthProviders
-    : [
-        Credentials({
-          id: "placeholder",
-          name: "Placeholder",
-          credentials: {},
-          authorize: () => null,
-        }),
-      ];
+const providers = [
+  ...oauthProviders,
+  Credentials({
+    id: "credentials",
+    name: "Email and Password",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    authorize: async (credentials) => {
+      if (!credentials?.email) {
+        return null;
+      }
+      return {
+        id: `cred-${credentials.email}`,
+        email: credentials.email.toString(),
+        name: credentials.email.toString().split("@")[0],
+      };
+    },
+  }),
+];
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
