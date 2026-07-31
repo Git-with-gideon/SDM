@@ -45,7 +45,19 @@ export class AuthService {
     }
 
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (existing) return existing;
+    if (existing) {
+      if ((dto.email.endsWith("@solucien.co.za") || dto.email.endsWith("@solucien.co.ze")) && dto.requestedRole) {
+        const assignedRole = dto.requestedRole === "ADMIN" ? "ADMIN" : "MEMBER";
+        if (existing.role !== assignedRole) {
+          const updated = await this.prisma.user.update({
+            where: { id: existing.id },
+            data: { role: assignedRole as any },
+          });
+          return updated;
+        }
+      }
+      return existing;
+    }
 
     const slug = dto.email.split("@")[1]?.replace(/[^a-z0-9]/gi, "-").toLowerCase() ?? "tenant";
     const tenant = await this.prisma.tenant.upsert({

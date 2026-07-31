@@ -11,9 +11,17 @@ async function bootstrap() {
   // Global API prefix so routes live under /api (matches the web client).
   app.setGlobalPrefix("api");
 
-  // Allow the Next.js dev origin (and anything in WEB_ORIGIN) to call the API.
+  const defaultOrigins = [
+    "http://localhost:3000",
+    "https://sdm-web-chi.vercel.app",
+    "https://sdm-clhf.onrender.com"
+  ];
+  const origins = process.env.WEB_ORIGIN
+    ? process.env.WEB_ORIGIN.split(",")
+    : defaultOrigins;
+
   app.enableCors({
-    origin: process.env.WEB_ORIGIN?.split(",") ?? ["http://localhost:3000"],
+    origin: origins,
     credentials: true,
   });
 
