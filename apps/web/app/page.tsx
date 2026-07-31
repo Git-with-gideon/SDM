@@ -287,12 +287,11 @@ function AuthPanel({
   const [entering, setEntering] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
 
   const isInternal = email.toLowerCase().endsWith("@solucien.co.ze") || email.toLowerCase().endsWith("@solucien.co.za");
 
   const setRoleCookie = () => {
-    const role = (isInternal && isAdmin) ? "ADMIN" : "MEMBER";
+    const role = isInternal ? "ADMIN" : "MEMBER";
     document.cookie = `requested_role=${role}; path=/; max-age=300`;
   };
 
@@ -387,24 +386,7 @@ function AuthPanel({
           />
         </div>
 
-        {isInternal && (
-          <div className="rounded-md border border-border p-4 bg-muted/20">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                className="h-4 w-4 rounded border-gray-300"
-                checked={isAdmin}
-                onChange={(e) => setIsAdmin(e.target.checked)}
-              />
-              <div className="space-y-1">
-                <span className="text-sm font-medium text-foreground">Log in as Admin</span>
-                <p className="text-xs text-muted-foreground">
-                  Available for solucien.co.ze emails.
-                </p>
-              </div>
-            </label>
-          </div>
-        )}
+
 
         <Button type="submit" className="w-full h-11 font-semibold" disabled={entering}>
           {entering ? "Signing in..." : "Sign in with Email"}
